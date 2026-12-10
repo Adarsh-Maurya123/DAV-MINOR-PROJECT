@@ -1,0 +1,1 @@
+"""Customer shopping segmentation package."""
