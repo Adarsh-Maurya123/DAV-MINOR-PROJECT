@@ -136,16 +136,21 @@ jupyter notebook notebooks/01_customer_analysis.ipynb
 
 ## Deployment (Streamlit Community Cloud)
 
-Because `data/raw/07_Whos_Really_Shopping.xlsx` is excluded from GitHub by `.gitignore`, the deployed dashboard launches cleanly and accepts the workbook via the sidebar file uploader.
+Because `data/raw/07_Whos_Really_Shopping.xlsx` is excluded from GitHub by `.gitignore`, `app.py` supports loading the workbook automatically from **Streamlit Cloud Secrets** (`WORKBOOK_B64`) so viewers and evaluators see the populated dashboard immediately without uploading the file or storing customer data in GitHub.
 
-1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub (`Adarsh-Maurya123`).
-2. Click **Create app** -> **Yup, I have an app**.
-3. Configure:
+1. Generate a base64 string locally from your workbook (PowerShell):
+   ```powershell
+   $b64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("data\raw\07_Whos_Really_Shopping.xlsx"))
+   "WORKBOOK_B64 = `"$b64`"" | Set-Clipboard
+   ```
+2. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub (`Adarsh-Maurya123`).
+3. Click **Create app** -> **Yup, I have an app** and configure:
    - **Repository:** `Adarsh-Maurya123/DAV-MINOR-PROJECT`
    - **Branch:** `main`
    - **Main file path:** `app.py`
    - **Python version (Advanced settings):** `3.12` (recommended)
-4. Click **Deploy!** Once live, upload `07_Whos_Really_Shopping.xlsx` in the dashboard sidebar to explore the full analysis.
+   - **Secrets (Advanced settings -> Secrets):** Paste the `WORKBOOK_B64 = "..."` line from your clipboard.
+4. Click **Deploy!** Visitors opening the app URL will immediately see the live dashboard populated from your secret, while anyone can still upload another `.xlsx` file in the sidebar.
 
 ---
 

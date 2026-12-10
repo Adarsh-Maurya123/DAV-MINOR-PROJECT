@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import io
 from pathlib import Path
 
@@ -61,12 +62,29 @@ st.markdown(
 )
 
 
+def _load_workbook_bytes_from_secrets() -> bytes | None:
+    """Safely read and decode base64-encoded workbook bytes from Streamlit secrets, if configured."""
+    try:
+        encoded = st.secrets.get("WORKBOOK_B64")
+    except Exception:
+        return None
+    if not encoded:
+        return None
+    cleaned_b64 = "".join(str(encoded).split())
+    return base64.b64decode(cleaned_b64)
+
+
 @st.cache_data(show_spinner="Cleaning dataset and running clustering + PCA...")
-def compute_pipeline(file_bytes: bytes | None, local_path_str: str | None, selected_k: int):
-    """Load workbook from uploaded bytes or local path, clean data, and run analysis."""
+def compute_pipeline(
+    file_bytes: bytes | None,
+    local_path_str: str | None,
+    selected_k: int,
+    bytes_source_label: str = "Uploaded Excel workbook",
+):
+    """Load workbook from uploaded/secret bytes or local path, clean data, and run analysis."""
     if file_bytes is not None:
         raw_df, readme_context, sheet_names = load_workbook_sheets(io.BytesIO(file_bytes))
-        source_label = "Uploaded Excel workbook"
+        source_label = bytes_source_label
     elif local_path_str:
         path = Path(local_path_str)
         raw_df, readme_context, sheet_names = load_workbook_sheets(path)
@@ -113,18 +131,29 @@ def main():
         )
 
     file_bytes = uploaded_file.getvalue() if uploaded_file is not None else None
+    bytes_source_label = "Uploaded Excel workbook"
     valid_local_path = custom_path.strip() if custom_path.strip() and Path(custom_path.strip()).exists() else None
 
     if file_bytes is None and valid_local_path is None:
+        secret_bytes = _load_workbook_bytes_from_secrets()
+        if secret_bytes is not None:
+            file_bytes = secret_bytes
+            bytes_source_label = "Streamlit Cloud Secrets (WORKBOOK_B64)"
+
+    if file_bytes is None and valid_local_path is None:
         st.info(
-            "No local workbook found at `data/raw/07_Whos_Really_Shopping.xlsx`. "
-            "Please upload `07_Whos_Really_Shopping.xlsx` in the sidebar (or place it at `data/raw/07_Whos_Really_Shopping.xlsx`) "
-            "to generate the interactive analysis."
+            "No local workbook found at `data/raw/07_Whos_Really_Shopping.xlsx` and no `WORKBOOK_B64` secret configured. "
+            "Please upload `07_Whos_Really_Shopping.xlsx` in the sidebar to generate the interactive analysis."
         )
         st.stop()
 
     try:
-        clean_res, ana_res, source_label = compute_pipeline(file_bytes, valid_local_path, selected_k)
+        clean_res, ana_res, source_label = compute_pipeline(
+            file_bytes,
+            valid_local_path,
+            selected_k,
+            bytes_source_label=bytes_source_label,
+        )
     except Exception as exc:
         st.error(f"Could not process the workbook: {exc}")
         st.stop()
