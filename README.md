@@ -134,6 +134,21 @@ jupyter notebook notebooks/01_customer_analysis.ipynb
 
 ---
 
+## Deployment (Streamlit Community Cloud)
+
+Because `data/raw/07_Whos_Really_Shopping.xlsx` is excluded from GitHub by `.gitignore`, the deployed dashboard launches cleanly and accepts the workbook via the sidebar file uploader.
+
+1. Open [Streamlit Community Cloud](https://share.streamlit.io/) and sign in with GitHub (`Adarsh-Maurya123`).
+2. Click **Create app** -> **Yup, I have an app**.
+3. Configure:
+   - **Repository:** `Adarsh-Maurya123/DAV-MINOR-PROJECT`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+   - **Python version (Advanced settings):** `3.12` (recommended)
+4. Click **Deploy!** Once live, upload `07_Whos_Really_Shopping.xlsx` in the dashboard sidebar to explore the full analysis.
+
+---
+
 ## Privacy & Security
 
 - Raw and customer-level processed files are excluded by `.gitignore` by default so customer records are not pushed to GitHub unless explicitly authorized.
